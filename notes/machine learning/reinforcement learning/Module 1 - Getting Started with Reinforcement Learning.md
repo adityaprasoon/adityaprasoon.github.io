@@ -3,7 +3,7 @@ status: completed
 ai_involvement: ai-summarized
 ---
 
-# Module 1 - Getting Started with Reinforcement Learning
+Reinforcement learning is learning what to do through interaction: an agent acts, receives reward as feedback, and adjusts its choices to maximize cumulative reward. The module first sets reinforcement learning apart from supervised and unsupervised learning and introduces its core elements, then uses tic-tac-toe to show how state values are learned from successive estimates. Multi-armed bandits then reduce the problem to a single repeated situation, isolating the exploration–exploitation trade-off: estimating action values, selecting actions with greedy, $\varepsilon$-greedy, optimistic, and UCB methods, and adapting when rewards change over time. Contextual bandits close the module by associating actions with situations, the step toward the full reinforcement learning problem.
 
 ## Learning Through Interaction and Reward
 
@@ -244,9 +244,11 @@ Here, $S_t$ is the earlier state, $S_{t+1}$ is the later state, and $\alpha$ is 
 The update changes an estimate in the value table, not the board position itself. A more promising later position pulls the earlier estimate upward; a less promising one pulls it downward.
 
 :::tip[Think It Through]
+
 **Prompt:** Suppose $V(S_t)=0.50$, $V(S_{t+1})=0.70$, and $\alpha=0.10$. What is the updated value of $V(S_t)$, and why should it move in that direction?
 
 **Answer:** $V(S_t)=0.50+0.10(0.70-0.50)=0.52$. It increases because the later state has a higher estimated probability of winning. The update moves the earlier estimate 10% of the way toward the later estimate.
+
 :::
 
 #### How Do Values Start Changing When Unknown States All Have Value 0.5?
@@ -303,9 +305,11 @@ $$
 The agent can still play, but its stored values no longer change in response to outcomes.
 
 :::tip[Think It Through]
+
 **Prompt:** Suppose the agent plays many games against familiar opponents, then sets $\alpha=0$. A new opponent arrives with an unfamiliar strategy. Can the agent's stored state values adapt to that opponent? Explain using the update rule.
 
 **Answer:** No. Multiplying the discrepancy by zero makes every correction zero, so the state values never update in light of new experiences against the new opponent.
+
 :::
 
 The appropriate schedule depends on whether the aim is to settle or to keep adapting:
@@ -320,9 +324,11 @@ The appropriate schedule depends on whether the aim is to settle or to keep adap
 ⚠️ **Emphasized by instructor:** keeping the ability to learn matters when an unexpected strategy appears. A positive step size permits updates, although merely keeping it above zero does not prevent adaptation from becoming too slow if it becomes extremely small.
 
 :::tip[Think It Through]
+
 **Prompt:** Suppose an agent's value estimates keep fluctuating while it uses a constant positive $\alpha$. Is that alone enough to conclude that learning has failed? Why or why not?
 
 **Answer:** No. The environment, including the opponent, may keep changing, so each new experience may induce useful learning. A constant positive step size continues to respond to new experience; fluctuations alone do not establish failure.
+
 :::
 
 ### Action Selection Versus Value Updates
@@ -378,9 +384,11 @@ Only the selected machine supplies an observed reward. The learner does not obse
 In the initial setup, each action has its own unknown, stationary reward distribution. **Stationary** means that its probabilities of producing different rewards do not change over time. Individual outcomes can still differ.
 
 :::tip[Think It Through]
+
 **Prompt:** Suppose the same machine gives reward $0$ on one pull and $5$ on the next. Does that, by itself, contradict the assumption that its reward distribution is stationary? Why?
 
 **Answer:** No. Different trials of the same action can produce different rewards from the same stationary distribution. Stationarity fixes the reward probabilities, not the payout on every attempt. These are repeated selections of the same action, not different actions merely because their outcomes differ.
+
 :::
 
 ### True Action Values and Their Estimates
@@ -415,9 +423,11 @@ For one illustrative case, the true means are:
 If these true values were known, selecting $d$ would maximize expected reward. The difficulty is that the learner has estimates, not access to this true-value table.
 
 :::tip[Think It Through]
+
 **Prompt:** After another pull, the learner revises its estimate of the fourth machine. Under our stationary assumption, does that mean the machine's true action value has changed too? Why or why not?
 
 **Answer:** No. The true action value stays fixed because the reward distribution is stationary. New observations revise the learner's estimate of that fixed value. The estimate is updated using each new observation, although its numerical value need not change if the new reward equals its current average.
+
 :::
 
 ### Sample-Average Action-Value Estimates
@@ -476,9 +486,11 @@ flowchart TB
 The arrows represent alternatives, not four simultaneous pulls. The highlight marks the current greedy choice, not a proven optimal machine.
 
 :::tip[Think It Through]
+
 **Prompt:** Using only the observed-reward table, which machine would a greedy rule choose? Does that establish that this machine has the highest true mean reward?
 
 **Answer:** It chooses machine $a$ because $Q_{11}(a)=1$ is the highest current estimate. This establishes only that $a$ looks best under the available estimates, not that it has the highest true mean. The estimates, and therefore their ranking, can change as new experience arrives.
+
 :::
 
 Only the selected machine receives a new observation, so only its sample-average estimate is updated. If machine $d$ is never tried again, its estimate can remain at $-2$ even though its true mean is higher. Always selecting the currently best-looking action can leave misleading estimates of other actions uncorrected.
@@ -544,9 +556,11 @@ Exploration may sacrifice reward now, but useful information can improve many la
 ⚠️ **Emphasized by instructor:** exploration acknowledges that current estimates are imperfect, not established true values.
 
 :::tip[Think It Through]
+
 **Prompt:** Would you be equally willing to try a poorly known machine with one pull remaining and with 1,000 pulls remaining? Explain how the remaining opportunities affect the usefulness of learning.
 
 **Answer:** With one pull remaining, use the currently best estimate to maximize expected reward; there is no later choice that can benefit from the new information. With 1,000 pulls remaining, exploration may be worthwhile because what is learned can improve many later choices. Pulling a machine does not improve its stationary true mean. Its estimate may rise or fall; the purpose is to discover whether it is better than currently believed.
+
 :::
 
 ### The Epsilon-Greedy Rule
@@ -565,9 +579,11 @@ The parameter $\varepsilon$ controls action selection. It is different from $\al
 For $\varepsilon=0.2$, the direct greedy branch is used 80% of the time and the random branch 20% of the time. This does not mean the greedy action is selected only 80% of the time, because it can also be selected randomly.
 
 :::tip[Think It Through]
+
 **Prompt:** With four machines, one uniquely greedy machine $a$, and $\varepsilon=0.2$, what is the total probability of selecting $a$? Account for both routes by which it can be selected.
 
 **Answer:** $P(A_t=a)=0.80+0.20/4=0.85$, or 85%. Direct greedy selection contributes $0.80$, and the random branch contributes $0.20\times\frac14=0.05$. Each of the other machines receives probability $0.05$.
+
 :::
 
 ### Selection Probabilities
@@ -598,9 +614,11 @@ For the two-action case, the direct greedy branch contributes $0.5$, and random 
 ⚠️ **Emphasized by instructor:** excluding the greedy action from the random branch is a common mistake. It changes the algorithm and the resulting selection probabilities. Random choice includes all available actions, not only the non-greedy ones.
 
 :::tip[Think It Through]
+
 **Prompt:** If $\varepsilon=1$, does the uniquely greedy action still have a higher selection probability than the other actions? Explain using the branches or formula.
 
 **Answer:** No. The direct greedy branch has probability zero, so each action is chosen uniformly with probability $1/k$. The uniquely greedy action receives no extra probability from its estimate.
+
 :::
 
 ### Implementation and Value Updates
@@ -649,9 +667,11 @@ Learning the values and selecting actions are different processes. Even accurate
 In practice, $\varepsilon$ may start higher when estimates are poorly informed and decrease as experience accumulates. Reducing it trades continued information gathering for greater use of current knowledge.
 
 :::tip[Think It Through]
+
 **Prompt:** Suppose all estimates eventually equal the true action values, there is one uniquely best action, and $\varepsilon=0.1$ remains fixed. Will the agent then always choose that best action? Why or why not?
 
 **Answer:** No. The random branch remains active with probability $0.1$ and can select any action, including a non-best one. It can also select the best action, so $P(\text{best})=0.9+0.1/k$, and $P(\text{non-best})=0.1(k-1)/k$. For four actions, these are $0.925$ and $0.075$, respectively. Ten percent is the random-branch probability, not the probability of choosing a non-best action.
+
 :::
 
 ### When Pure Greedy Selection Is Preferable
@@ -718,9 +738,11 @@ Consider the earlier four-machine example:
 Machine $a$ shows substantial variation, whereas the two observations of $d$ are identical. These observations describe the samples collected, not the full underlying distributions.
 
 :::tip[Think It Through]
+
 **Prompt:** Do the two identical rewards from machine $d$ establish that its underlying reward distribution has zero variance, or that its estimated mean is accurate? Explain what these observations can and cannot tell us.
 
 **Answer:** No to both. The observations establish only that those two rewards matched. They do not prove zero underlying variance or an accurate mean estimate. A poorly sampled action can look consistent simply because very little of its behavior has been observed.
+
 :::
 
 Exploring only machines whose observed rewards vary can therefore be misleading. A machine such as $d$ can have a stable-looking but inaccurate estimate and still deserve further testing.
@@ -743,7 +765,7 @@ $$
 
 The notation $\mathcal{N}(\text{mean},\text{variance})$ denotes a normal distribution. Zero is the center of the distribution used to generate true means; it is not every action's true mean. Each action's actual reward distribution is centered on its own true mean and has variance $1$.
 
-![Reward distributions for ten bandit actions](./attachments/drl-10-armed-reward-distributions.png)
+![Reward distributions of ten actions with different true means](./attachments/drl-10-armed-reward-distributions.png)
 
 *Ten actions with different true reward means and reward variance $1$.*
 
@@ -778,28 +800,32 @@ One run can be strongly affected by its particular problem and early reward sequ
 Averaging across many independent problems reduces the influence of a lucky or unlucky individual run and reveals average behavior across the testbed. It is not a guarantee of success on every problem.
 
 :::tip[Think It Through]
+
 **Prompt:** Why would averaging across 2,000 different bandit problems give a more useful comparison than judging the methods from one problem alone?
 
 **Answer:** One run cannot rule out lucky or unlucky initial observations, or the influence of one particular problem. Averaging across 2,000 problems gives a more useful picture of each strategy's average behavior on the testbed.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Imagine that a greedy method tries the truly best machine early in one run and receives encouraging rewards. In another run, early rewards make a poor machine look best. If we judged greedy selection from only the first run, could we tell whether its success came from a generally good strategy or fortunate early observations?
 
 **Answer:** No. A single successful run does not distinguish a generally effective strategy from good luck in the initial observations. Comparing many runs reduces the influence of that luck.
+
 :::
 
 ### Reading the Performance Graphs
 
 Both graphs use step number within a run on the horizontal axis, but their vertical axes answer different questions.
 
-![Average reward across the 10-armed testbed](./attachments/drl-10-armed-average-reward.png)
+![Average reward over steps for greedy and epsilon-greedy methods](./attachments/drl-10-armed-average-reward.png)
 
 *Average reward at each step, averaged across 2,000 runs.*
 
 The average-reward graph measures the reward received on step $t$, averaged across runs. It is not cumulative reward up to that step.
 
-![Optimal-action selection frequency across the 10-armed testbed](./attachments/drl-10-armed-optimal-action-frequency.png)
+![Percentage of optimal action selections over steps](./attachments/drl-10-armed-optimal-action-frequency.png)
 
 *Percentage of runs selecting their truly optimal action at each step.*
 
@@ -818,15 +844,19 @@ Greedy selection improves quickly initially but often settles on a suboptimal ac
 A roughly flat greedy curve does not mean estimates stop updating. For example, rewards $7$ followed by $-3$ change an action's sample average from $7$ to $2$. Greedy choices can change when estimates change; there is simply no deliberate random-exploration branch.
 
 :::tip[Think It Through]
+
 **Prompt:** The blue method uses its direct greedy branch 90% of the time, yet selects the truly optimal action only about 80% of the time near step 1,000. How can both statements be true?
 
 **Answer:** The direct greedy branch chooses the highest current estimate, which can still belong to a truly inferior action. Some direct-greedy selections therefore miss the optimum, while random selections can sometimes find it. The difference is not merely that the percentages use different aggregations: even at the same step across runs, 90% can use the greedy branch while only about 80% select the truly best action. The 90% is a probability at each selection, not a guarantee of exactly 900 such selections in 1,000 steps.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** When the greedy branch is used, does it choose the action with the highest true mean $q_*(a)$, or the highest estimate $Q_t(a)$? Could those be different actions?
 
 **Answer:** It chooses a highest estimate $Q_t(a)$. That action need not have the highest true mean because the estimates can still rank the actions incorrectly.
+
 :::
 
 ### Longer Runs and the Exploration Trade-Off
@@ -849,9 +879,11 @@ This does not guarantee that the smaller value wins in every individual run, by 
 ⚠️ **Emphasized by instructor:** starting with more exploration and reducing it later can combine faster discovery with greater exploitation afterward.
 
 :::tip[Think It Through]
+
 **Prompt:** Does the 99.1% long-run figure prove that $\varepsilon=0.01$ must outperform $\varepsilon=0.1$ during the first 1,000 pulls? Why or why not?
 
 **Answer:** No. The long-run probability applies once the best action is correctly identified. With less exploration, the $\varepsilon=0.01$ method can take longer to identify it, and the displayed first 1,000 steps favor $\varepsilon=0.1$. Better asymptotic performance under the stationary testbed assumptions is not a guarantee for every finite run or an exact crossover step.
+
 :::
 
 ### Reward Variance and Changing Values
@@ -914,9 +946,11 @@ The task is to identify where random selection definitely occurred and where it 
 At step 1, all estimates are zero, so action 1 is one of four tied greedy actions. Its selection is compatible with either branch.
 
 :::tip[Think It Through]
+
 **Prompt:** At step 1, all estimates are zero and action 1 is selected. Can we conclude that the random branch was definitely used, or could the direct greedy branch also have selected action 1? Why?
 
 **Answer:** Either branch could have selected action 1. All four actions tie for the highest estimate, so each is greedy. The direct greedy branch can select action 1 by breaking the tie. Random selection may have occurred, but is not established by the observed action.
+
 :::
 
 After receiving $R_1=1$, the estimates before step 2 are:
@@ -928,9 +962,11 @@ $$
 Now action 1 is uniquely greedy, but the observed choice is action 2.
 
 :::tip[Think It Through]
+
 **Prompt:** Step 2 selects action 2 from estimates $(1,0,0,0)$. Could the direct greedy branch select action 2 now, or must this selection have come from the random branch? Why?
 
 **Answer:** It must have come from the random branch. Action 2's estimate of $0$ is below action 1's estimate of $1$, so action 2 is non-greedy at this point.
+
 :::
 
 ### Following the Remaining Estimates
@@ -952,15 +988,19 @@ The estimates before the remaining selections are:
 | $5$ | $(1,\frac53,0,0)$ | $3$ | Yes; action 3 is below action 2 |
 
 :::tip[Think It Through]
+
 **Prompt:** At steps 3 and 4, was the random branch definitely used, or only possibly used?
 
 **Answer:** Only possibly used. Action 2 is greedy at both steps: tied for highest at step 3 and uniquely highest at step 4. Either the direct greedy branch or the random branch could have selected it.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** At step 5, which conclusion applies, and why?
 
 **Answer:** The random branch was certainly used. The chosen action 3 has estimate $0$, below action 2's estimate of $5/3$. The decisive fact is that its estimate is below the maximum, not merely that it is zero.
+
 :::
 
 The complete distinction is:
@@ -1041,15 +1081,19 @@ $$
 The step size $\frac1n$ decreases with each update. In general, the step size is written $\alpha$ or $\alpha_t(a)$, and it may be constant or vary from step to step. The tic-tac-toe temporal-difference update has the same shape: an earlier estimate moves toward a later estimate by the fraction $\alpha$.
 
 :::tip[Think It Through]
+
 **Prompt:** An action's current estimate is $Q_4=3$, and its 4th reward is $R_4=7$. Compute $Q_5$. If the next reward is also $7$, compute $Q_6$. What happens to the size of each update?
 
 **Answer:** $Q_5=3+\frac14(7-3)=4$ and $Q_6=4+\frac15(7-4)=4.6$. A further reward of $7$ gives $Q_7=4.6+\frac16(7-4.6)=5.0$. The estimate keeps moving toward $7$, but the corrections shrink from $1.0$ to $0.6$ to $0.4$ because the step size $\frac1n$ becomes smaller with each reward.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** What happens to the step size $\frac1n$ as $n$ becomes very large? Why is that a problem for a shopper who opened an Amazon account at 19 and whose preferences have changed by age 40?
 
 **Answer:** The step size approaches zero, so each new reward barely changes the estimate and learning almost stops. After two decades of history, the shopper's changed preferences would hardly affect the estimates, even though the recommendations should follow them.
+
 :::
 
 ### Keeping the Step Size From Vanishing
@@ -1071,7 +1115,7 @@ Every new reward then moves the estimate by the same fraction of its error, howe
 
 The following algorithm combines incremental updates with $\varepsilon$-greedy action selection.
 
-![Incremental epsilon-greedy bandit algorithm](./attachments/drl-bandit-incremental-epsilon-greedy.png)
+![Bandit algorithm with incremental updates and epsilon-greedy selection](./attachments/drl-bandit-incremental-epsilon-greedy.png)
 
 *A bandit algorithm with incremental sample-average updates and $\varepsilon$-greedy action selection.*
 
@@ -1083,15 +1127,19 @@ The following algorithm combines incremental updates with $\varepsilon$-greedy a
 Replacing $\frac{1}{N(A)}$ with a constant, such as $\alpha=0.01$, lets the same algorithm continue learning forever.
 
 :::tip[Think It Through]
+
 **Prompt:** The algorithm addresses two different problems: balancing exploration with exploitation, and coping with rewards that may change. Which part addresses each, and what change makes it handle changing rewards?
 
 **Answer:** Choosing the greedy action with probability $1-\varepsilon$ and a random action with probability $\varepsilon$ balances exploration and exploitation. The value update is where changing rewards are handled, once $\frac{1}{N(A)}$ is replaced by a constant step size $\alpha$ so that learning never stops.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** With constant $\alpha=0.2$, an action's estimate is $Q=10$ and its next two rewards are $14$ and $16$. Compute the two updated estimates. Would the $\frac1n$ rule follow this rise faster or slower once $n$ is large?
 
 **Answer:** $10+0.2(14-10)=10.8$, then $10.8+0.2(16-10.8)=11.84$. The estimate moves upward, which is appropriate if the action's reward distribution has improved. Once $n$ is large, the $\frac1n$ rule would follow the rise more slowly because each new reward is multiplied by a very small step size.
+
 :::
 
 ### Where Bandits Are Used in Practice
@@ -1130,15 +1178,19 @@ The estimate is a weighted average of the initial estimate $Q_1$ and all past re
 There is no $Q_0$ in this indexing. $Q_1$ is the initial estimate, set before any reward has been observed, such as $0$. The first reward $R_1$ produces $Q_2$, and so on. With $n=3$, three rewards have been observed and the formula gives $Q_4$.
 
 :::tip[Think It Through]
+
 **Prompt:** With $\alpha=0.5$ and $n=3$, what weights do $R_3$, $R_2$, $R_1$, and $Q_1$ receive in the unfolded formula? Do they sum to $1$, and which term receives the most weight?
 
 **Answer:** $R_3$ receives $0.5$, $R_2$ receives $0.5(0.5)=0.25$, $R_1$ receives $0.5(0.5)^2=0.125$, and $Q_1$ receives $(0.5)^3=0.125$. The weights sum to $1$, so the estimate is a genuine weighted average. The newest reward receives the most weight, and each older reward receives half the weight of the next newer one. The initial estimate still holds $0.125$ of the weight, a lasting bias toward the starting value.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** What happens if $\alpha=1$? Where does all the weight go, and what kind of learner results?
 
 **Answer:** The update becomes $Q_{n+1}=R_n$. All the weight goes to the most recent reward, while earlier rewards and the initial estimate receive weight $0$. The learner reacts completely to the latest reward and retains no memory of earlier ones.
+
 :::
 
 ### Convergence Conditions for Step Sizes
@@ -1223,15 +1275,19 @@ On the 10-armed testbed, the true action values are drawn from $\mathcal N(0,1)$
 As a result, all actions are tried several times before the value estimates converge, even though greedy actions are selected all the time. This can be described as a programming hack: force a burst of exploration at the beginning, then rely on greedy selection without explicit exploration.
 
 :::tip[Think It Through]
+
 **Prompt:** An arm starts at $Q_1=10$ and its first reward is $3$. Compute its new estimate using (a) sample averages and (b) a constant step size $\alpha=0.1$. Under which rule does the arm stay optimistic for longer?
 
 **Answer:** (a) With sample averages, the first step size is $1$: $Q_2=10+1\cdot(3-10)=3$. The initial value is replaced completely. (b) $10+0.1(3-10)=9.3$. The arm stays optimistic for longer under the constant step size, because several disappointing rewards are needed to wear down the optimism. An illustration that averages the initial value with the first reward, $\frac{10+3}{2}=6.5$, corresponds to $\alpha=0.5$ rather than to the sample average.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** In the constant step-size case, the other nine arms remain untouched at $10$. Will greedy selection choose the tried arm, now at $9.3$, on the next step? What does this show about how exploration happens without $\varepsilon$?
 
 **Answer:** No. Its estimate is below the nine untried arms at $10$, so greedy selection breaks a tie among those nine. Exploration arises from disappointment together with greedy selection: each tried arm falls below the untried ones, so greedy selection works through all of them without any random choice.
+
 :::
 
 #### Why Is It Called Exploration If Selection Is Always Greedy?
@@ -1248,7 +1304,7 @@ Ties arise only because all actions start at the same optimistic value. The mech
 
 ### Performance and Limitations
 
-![Optimal-action frequency with optimistic initial values](./attachments/drl-optimistic-initial-values.png)
+![Optimistic greedy versus realistic epsilon-greedy optimal-action percentage](./attachments/drl-optimistic-initial-values.png)
 
 *Percentage of optimal-action selections on the 10-armed testbed for optimistic greedy selection and realistic $\varepsilon$-greedy selection.*
 
@@ -1266,15 +1322,19 @@ The initial burst takes the optimistic method quickly to the best action, after 
 Optimistic initial values are a simple trick that can be quite effective on stationary problems, but they are far from a generally useful way to encourage exploration. Their drive to explore is temporary, coming only from the initial conditions. If the task changes and creates a renewed need for exploration, the method cannot help: the beginning of time occurs only once. The same criticism applies to sample averages, which also treat the beginning of time as special by averaging all later rewards with equal weight.
 
 :::tip[Think It Through]
+
 **Prompt:** Explain how optimistic initial values fail to explore adequately in a non-stationary problem. Suppose the true values change after step 500: what has happened to the optimistic estimates by then, and why does greedy selection not return to the other arms?
 
 **Answer:** By then, the optimism has worn off and the estimates have settled near the rewards actually received. Learning continues for whichever arm greedy selection keeps choosing, because its estimate is still updated. The other arms are no longer selected, so their estimates are not revised. If one of them improves after step 500, neither random selection nor remaining optimism sends the learner back to discover it.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Netflix recommends one of four genres, $a$, $b$, $c$, and $d$, to a viewer and observes a satisfaction rating in $\{0,1,2,3\}$. The sequence of genres and ratings is $1:(a,2)$, $2:(b,3)$, $3:(c,1)$, $4:(a,1)$, $5:(b,1)$, $6:(d,2)$, $7:(b,1)$, $8:(d,1)$, $9:(c,3)$, $10:(c,3)$, $11:(c,1)$, $12:(d,1)$. Selection is $\varepsilon$-greedy with sample-average estimates. With all initial values $0$, the definitely random choices are at steps $2,3,4,6,9,12$. If every genre instead starts at $5$, so that the estimates before step 2 are $(2,5,5,5)$, are the choices of $b$ at step 2 and $c$ at step 3 still definitely random?
 
 **Answer:** No. At step 2, $b$ is tied with $c$ and $d$ at the maximum estimate $5$; at step 3, $c$ is tied with $d$ at $5$. Both selections are greedy, so either branch could have made them.
+
 :::
 
 With every genre starting at $5$, the estimates before each choice are:
@@ -1330,7 +1390,7 @@ $\varepsilon$-greedy forces non-greedy actions to be tried, but indiscriminately
 
 ### The UCB Rule
 
-![Upper-confidence-bound action-selection formula](./attachments/drl-ucb-formula.png)
+![UCB action-selection rule with its terms labelled](./attachments/drl-ucb-formula.png)
 
 *The UCB action-selection rule, with its action-value, uncertainty, and confidence-level terms.*
 
@@ -1357,15 +1417,19 @@ The bracketed quantity acts as an upper bound on the possible true value of the 
 A new team member illustrates the idea. One impressive presentation does not prove that the newcomer is the best on the team, but with so few opportunities, uncertainty about that person is high, which justifies giving more opportunities. Colleagues observed many times carry little uncertainty and are judged mainly by their track record.
 
 :::tip[Think It Through]
+
 **Prompt:** Action $a_1$ has $Q=1.0$ after $10$ selections, and $a_2$ has $Q=0.8$ after $2$ selections. With $t=12$, natural logarithms, and $c=2$, compute both UCB scores. Which action is selected, even though its estimate is lower?
 
 **Answer:** With $\ln12=2.485$, $a_1$ scores $1.0+2\sqrt{2.485/10}=1.997$ and $a_2$ scores $0.8+2\sqrt{2.485/2}=3.029$. UCB selects $a_2$ because, after only two selections, its uncertainty term is much larger. With $t=20$, the scores are $2.095$ and $3.248$, giving the same choice.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Suppose that action is selected, so $t$ becomes $13$ and its count increases by one, while the other action's count is unchanged. Which way does each action's uncertainty term move?
 
 **Answer:** The selected action, $a_2$, has its count increase from $2$ to $3$, so its uncertainty term falls from $\sqrt{2.485/2}=1.115$ to $\sqrt{2.565/3}=0.925$. The unselected action, $a_1$, keeps $N=10$ while $t$ increases, so its uncertainty term rises slightly from $0.498$ to $\sqrt{2.565/10}=0.506$. Being selected shrinks an action's uncertainty; being passed over increases it.
+
 :::
 
 ### Balancing Proven Value and Uncertainty
@@ -1387,7 +1451,7 @@ To use UCB in the bandit algorithm, replace the $\varepsilon$-greedy selection s
 
 ### Performance, Parameter Choice, and Limitations
 
-![UCB and epsilon-greedy average reward comparison](./attachments/drl-ucb-vs-epsilon-greedy.png)
+![Average reward of UCB versus epsilon-greedy](./attachments/drl-ucb-vs-epsilon-greedy.png)
 
 *Average reward of UCB selection with $c=2$ and $\varepsilon$-greedy selection with $\varepsilon=0.1$ on the 10-armed testbed.*
 
@@ -1409,15 +1473,19 @@ A state is the agent's current situation, and the state space is the set of all 
 UCB would need a count for each state–action pair. When states are numerous, most are visited rarely or never, so their counts carry little information. Function approximation, which learns a function that generalizes across states instead of storing a table, makes UCB usually impractical. $\varepsilon$-greedy needs no counts and applies the same random rule in any state.
 
 :::tip[Think It Through]
+
 **Prompt:** A past exam asked how more exploration can be incorporated into UCB. What would you change in the formula, and why does it increase exploration?
 
 **Answer:** Increase $c$. A larger $c$ does not increase the uncertainty itself; it increases the weight given to the uncertainty term, so less-tried actions win more often. Another accepted option is to use the UCB values as the action values of an $\varepsilon$-greedy selector, adding random exploration.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** On the 10-armed testbed, every $N_t(a)$ starts at $0$. What does UCB do during the first 10 steps, and how does this explain the early dip in its curve?
 
 **Answer:** Every untried action is treated as maximizing, so UCB tries each of the 10 arms once during the first 10 steps. These choices are effectively random among the untried actions, so the reward is like that of an arbitrary arm. $\varepsilon$-greedy, meanwhile, is already partly exploiting, so UCB starts lower before overtaking it.
+
 :::
 
 <details className="alert alert--success">
@@ -1465,7 +1533,9 @@ UCB would need a count for each state–action pair. When states are numerous, m
 ## Policy-Based Methods and Gradient Bandits (Optional)
 
 :::note[Optional]
+
 This topic is optional and not included in the exam syllabus.
+
 :::
 
 Every method so far learns action values and then chooses actions from them. Policy-based methods skip the values and learn directly which action to choose. In a bandit, this means learning a numerical preference for each action, turning preferences into probabilities with softmax, and adjusting the preferences by gradient ascent according to whether rewards beat a baseline.
@@ -1492,7 +1562,7 @@ $$
 
 $\pi_t(a)$ denotes the probability of taking action $a$ at time $t$. Initially, all preferences are equal, for example all $0$, so all actions are equally likely.
 
-![Softmax probabilities from action preferences](./attachments/drl-softmax-preferences.png)
+![Softmax converting action preferences into probabilities](./attachments/drl-softmax-preferences.png)
 
 *Softmax converts the preferences $(6,9,2)$ into selection probabilities.*
 
@@ -1505,17 +1575,21 @@ $\pi_t(a)$ denotes the probability of taking action $a$ at time $t$. Initially, 
 Action $a_2$ is selected about 95% of the time, $a_1$ about 5%, and $a_3$ less than 1%. Every action retains some probability, while higher preferences receive much more of it.
 
 :::tip[Think It Through]
+
 **Prompt:** If $1000$ is added to every preference, so that $(6,9,2)$ becomes $(1006,1009,1002)$, what happens to the softmax probabilities? What does this show about which aspect of the preferences matters?
 
 **Answer:** Nothing changes. Since $e^{H+1000}=e^{1000}e^{H}$, the factor $e^{1000}$ appears in both the numerator and the denominator and cancels. The probabilities remain $0.047$, $0.952$, and $0.00087$. Only the relative preferences, the differences between them, matter.
+
 :::
 
 Softmax is preferred over hardmax for two reasons. It builds exploration into selection, and it produces a differentiable policy. If $a_1$ is found to perform relatively well, its probability can be increased by changing $H(a_1)$ in the direction of $\frac{\partial\Pr(a_1)}{\partial H(a_1)}$. Under hardmax, this derivative is not available.
 
 :::tip[Think It Through]
+
 **Prompt:** Under hardmax, $H(a_1)$ is raised from $6$ to $6.5$ while $H(a_2)=9$. How does $\Pr(a_1)$ change, and why does this make gradient-based learning impossible with hardmax?
 
 **Answer:** $\Pr(a_1)$ remains exactly $0$, because $a_2$ is still the arg max. Under hardmax, the probability is flat almost everywhere and jumps abruptly where the arg max switches. There is no smooth signal indicating how to adjust $H(a_1)$, so a gradient cannot guide learning.
+
 :::
 
 ### The Gradient-Bandit Update
@@ -1557,7 +1631,7 @@ The selected action becomes more likely because its reward exceeded the baseline
 
 ### Why the Baseline Matters
 
-![Gradient-bandit performance with and without a reward baseline](./attachments/drl-gradient-bandit-baseline.png)
+![Gradient bandit performance with and without a baseline](./attachments/drl-gradient-bandit-baseline.png)
 
 *Optimal-action percentage of the gradient-bandit algorithm with and without a reward baseline when true action values are near $+4$.*
 
@@ -1643,6 +1717,41 @@ In information retrieval, two people searching for the most exciting movie aroun
 2. The actions do not change the environment; the task is selected at random on every step regardless of the action. Without a clue, the learner faces a bandit whose true values change randomly from step to step, and non-stationary methods can track only values that change slowly. With a clue, the learner can learn a policy mapping each clue to the best arm for that task, which is associative search or a contextual bandit.
 
 </details>
+
+## Module Summary
+
+Reinforcement learning learns good behavior, a policy, from reward feedback gathered by interacting with an environment, rather than from a fixed labeled dataset. Multi-armed bandits strip the problem down to one repeated situation so that the central difficulty, balancing exploration and exploitation, can be studied on its own.
+
+- **Foundations:** an agent observes a state, acts, and receives a reward and next state; its goal is to maximize cumulative reward, guided by a policy and value estimates.
+- **Learning estimates:** every update has the form $\text{NewEstimate}\leftarrow\text{OldEstimate}+\text{StepSize}\,[\text{Target}-\text{OldEstimate}]$; the step size decides whether estimates settle ($\frac1n$) or keep adapting (constant $\alpha$).
+- **Action selection:** greedy selection exploits current estimates; $\varepsilon$-greedy explores randomly, optimistic initial values force an early burst of exploration, and UCB directs exploration toward uncertain actions.
+- **Towards full RL:** contextual bandits associate actions with observed situations; when actions also change the next situation, the problem becomes full reinforcement learning.
+
+```mermaid
+flowchart LR
+	P["Learning paradigms"] --> RL["RL: learn a policy<br/>from reward"]
+	RL --> L["Agent–environment loop"]
+	L --> V["Value estimates"]
+	V --> TD["Update toward target<br/>step size α"]
+```
+
+*From learning paradigms to the agent–environment loop and value learning.*
+
+```mermaid
+flowchart TD
+	B["k-armed bandit<br/>one repeated situation"] --> E["Estimate action values<br/>sample averages"]
+	E --> NS["Non-stationary rewards<br/>constant α"]
+	E --> X["Exploration vs exploitation"]
+	X --> G["Greedy"]
+	X --> EG["ε-greedy<br/>random exploration"]
+	X --> O["Optimistic initial values<br/>early burst"]
+	X --> U["UCB<br/>uncertainty bonus"]
+	X --> GB["Gradient bandit<br/>softmax preferences (optional)"]
+	B --> CB["Contextual bandit<br/>actions per context"]
+	CB --> FRL["Full RL<br/>actions change next state"]
+```
+
+*Bandit methods and the path from bandits to the full reinforcement learning problem.*
 
 ## Quick Reference
 

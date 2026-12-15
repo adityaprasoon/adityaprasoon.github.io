@@ -3,6 +3,8 @@ status: completed
 ai_involvement: ai-summarized
 ---
 
+A Markov decision process (MDP) is the formal description of the full reinforcement learning problem, in which an agent's actions change the situation it faces next and, through it, the rewards available later. The module starts from the agent–environment interface and the model dynamics, the single probability function that completely specifies how an environment responds to the agent's actions, and then shows how real problems such as video games, traffic signals, and a recycling robot are expressed as states, actions, rewards, and transitions. The agent's goal is then made precise: rewards express what is wanted, and the agent maximizes the expected return, a discounted sum of future rewards. Policies describe how the agent behaves, and value functions measure the expected return that a policy earns from each state or state–action pair. The Bellman equation ties each state's value to the values of its successors, which is what makes values computable. Optimal value functions satisfy a similar equation in which the policy's average over actions is replaced by a choice of the best action, and an optimal policy can be read directly from them. Value iteration computes these optimal values by applying the optimality equation repeatedly from an initial guess, after which the optimal policy is extracted by a one-step lookahead.
+
 ## The Agent–Environment Interface and Model Dynamics
 
 A bandit presents the same situation again and again, and a contextual bandit adds a context that the agent's action does not influence. In the full reinforcement learning problem, an action changes the environment, and that change constrains or opens up what the agent can do later. A chess move is a typical case: one bad move can be impossible to recover from ten moves later, and one good move can set up a benefit many moves ahead.
@@ -35,7 +37,7 @@ The reward that follows action $A_t$ is written $R_{t+1}$, because the next rewa
 
 A robot lives in a 4×3 maze-like grid. Cell $(2,2)$ is a wall that blocks movement, cell $(4,3)$ gives $+1$, and cell $(4,2)$ gives $-1$.
 
-![Noisy movement in the grid world](./attachments/drl-grid-world-noisy-movement.png)
+![Grid world with noisy robot movement](./attachments/drl-grid-world-noisy-movement.png)
 
 *Grid world: the robot at $(3,1)$ intends to move North (large arrow) but may slip West or East (small arrows).*
 
@@ -45,15 +47,19 @@ A robot lives in a 4×3 maze-like grid. Cell $(2,2)$ is a wall that blocks movem
 - **Goal:** maximize accumulated reward.
 
 :::tip[Think It Through]
+
 **Prompt:** Assume each action slips to the two perpendicular directions with probability 0.1 each, and a blocked move leaves the robot where it is. The robot at $(3,1)$ chooses North. What are the possible next cells and their probabilities?
 
 **Answer:** $(3,2)$ with probability 0.8, $(2,1)$ with probability 0.1 (slip West), and $(4,1)$ with probability 0.1 (slip East).
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** With the same assumptions, the robot at START $(1,1)$ chooses West. What are the possible next cells and their probabilities?
 
 **Answer:** The intended West move hits the boundary (0.8) and the South slip also hits the boundary (0.1), so the robot stays at $(1,1)$ with probability $0.8 + 0.1 = 0.9$. The North slip takes it to $(1,2)$ with probability 0.1. Different physical outcomes that lead to the same next state add their probabilities, and the probabilities of all outcomes of one state–action pair sum to 1.
+
 :::
 
 ### Defining an MDP
@@ -191,15 +197,19 @@ $$
 The model can be made as granular as needed, for example by modelling braking intensity or the driver's alertness. The right level of detail is the one that helps solve the problem at hand. An action, however, is always taken in a state: there is no standalone probability of choosing the parking brake, only $\pi(PB \mid s)$.
 
 :::tip[Think It Through]
+
 **Prompt:** In the braking tree, using $-10$ for a skid, compute the expected immediate rewards $r(s, SB)$ and $r(s, PB)$.
 
 **Answer:** Every branch contributes probability × reward, including the positive halting branches: $r(s, SB) = 0.4(5) + 0.1(1) + 0.5(-10) = -2.9$ and $r(s, PB) = 0.95(5) + 0.05(-10) = 4.25$.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Using only $r(s, SB)$ and $r(s, PB)$, which brake looks better from $s$? Does that make the policy's 0.9/0.1 split correct?
 
 **Answer:** The parking brake looks better ($4.25 > -2.9$), because it halts 95% of the time while the service brake skids half the time. The 0.9/0.1 split is the agent's policy, not part of the environment, and comparing expected rewards is how that choice can be judged; here, favouring the parking brake is the sensible behaviour. Immediate expected reward looks only one step ahead, however. Judging a policy fully requires the return that follows, which is what value functions capture.
+
 :::
 
 <details className="alert alert--success">
@@ -257,9 +267,11 @@ A warehouse robot that picks boxes from a counter and places them on racks shows
 - **Boundaries can be placed differently for different purposes.** In a complicated robot, a high-level agent's decisions can form part of the state faced by a lower-level agent that implements them.
 
 :::tip[Think It Through]
+
 **Prompt:** In the warehouse robot, the decision module sends "lift gently", but the gripper sometimes slips. Is the gripper part of the agent? The robot also knows exactly how its reward is computed. Does that put the reward inside the agent?
 
 **Answer:** No to both. The agent consists only of what it controls absolutely; the gripper and actuators are not under its complete control, so they belong to the environment. The reward also stays outside the agent: knowing how it is computed is different from being able to change it.
+
 :::
 
 ### Three Signals
@@ -287,7 +299,7 @@ The transition probabilities are not written down as an expression covering ever
 
 A traffic signal controller at an intersection decides which movements to allow at each moment, with the aim of reducing delay.
 
-![Traffic signal phases](./attachments/drl-traffic-signal-phases.png)
+![Traffic signal phases at an intersection](./attachments/drl-traffic-signal-phases.png)
 
 *Traffic-signal control: the eight phases $\phi_1$ to $\phi_8$ each allow a particular set of turning or through movements, and the agent chooses among signal assignments.*
 
@@ -301,9 +313,11 @@ A traffic signal controller at an intersection decides which movements to allow 
 The per-lane measurements could come from a vision system observing each lane: how quickly a lane is building up and how long its vehicles have waited. Writing the full transition probabilities on paper would be very difficult for such a problem, so some of the dynamics must be learned; in other problems, the transition probabilities can be specified in advance. Continuous measurements may also be discretized to keep the MDP finite.
 
 :::tip[Think It Through]
+
 **Prompt:** In the traffic MDP, suppose the state held only the current signal assignment and dropped all the per-lane measurements. What would go wrong, in terms of the Markov property?
 
 **Answer:** The agent could not choose the best action for the actual traffic condition, so its actions would not serve the goal of reducing delay. In Markov terms, the next state, such as which queues build up, depends on information the signal assignment alone does not capture, such as how many vehicles are already waiting in each lane. Two situations with the same signal assignment can have very different futures, so $p(s', r \mid s, a)$ cannot be predicted from that state, and the state is not Markov. Including the per-lane measurements restores the relevant history.
+
 :::
 
 ### Recycling Robot
@@ -335,15 +349,19 @@ The low-to-high arc under *search* is part of the model's definition: it represe
 The example shows that the same action can have different consequences in different states: searching when the battery is high is usually desirable, while searching when it is low risks depletion.
 
 :::tip[Think It Through]
+
 **Prompt:** Write the expected immediate reward $r(\text{low}, \text{search})$ in terms of $\beta$ and $r_{\text{search}}$.
 
 **Answer:** Each outcome contributes probability × reward: $r(\text{low}, \text{search}) = \beta\, r_{\text{search}} + (1 - \beta)(-3) = \beta\, r_{\text{search}} + 3\beta - 3$.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Since $r_{\text{search}} > r_{\text{wait}}$, why would a sensible robot ever wait when its battery is low? Give a condition under which waiting looks better for the immediate reward.
 
 **Answer:** Waiting at low gives $r_{\text{wait}}$ for certain, while searching gives $\beta\, r_{\text{search}} - 3(1 - \beta)$ on average. Waiting looks better when $\beta\, r_{\text{search}} - 3(1 - \beta) < r_{\text{wait}}$, which happens when $\beta$, the chance of not depleting the battery, is small. With illustrative values $r_{\text{search}} = 2$ and $r_{\text{wait}} = 1$: at $\beta = 0.5$, searching gives $-0.5$, so waiting is better; at $\beta = 0.9$, searching gives $1.5$, so searching is better. This comparison covers only the immediate reward. Recharging earns 0 now but moves the robot to the high state, where searching is safe; that future benefit is not visible in $r(s, a)$ and is what value functions capture.
+
 :::
 
 #### How Is the Exact Value of β Known?
@@ -406,15 +424,19 @@ The rewards must truly indicate **what** is to be accomplished; they are not the
 - **Cobra effect:** as the story is told, a bounty on dead cobras during the British Raj led people to breed cobras for the payout, and when the bounty was withdrawn, the bred cobras were released. The story illustrates how rewarding the wrong thing produces the wrong behaviour.
 
 :::tip[Think It Through]
+
 **Prompt:** For a robot escaping a maze, a reward of $-1$ for every step before escape is a sensible design, yet for chess, $-1$ per move is a very bad design. Why is the same design good in one case and bad in the other?
 
 **Answer:** A reward of $-1$ per step makes ending the episode quickly the way to maximize the return. In a maze, ending quickly means escaping, so the reward agrees with the goal of getting out without meandering. In chess, the goal is to win, and a winning strategy can take many moves; the quickest way to end a game is to lose, so the agent would rush to be checkmated just to stop the negative rewards accumulating.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Suggest a reward for the vacuum-cleaner agent that avoids the deposit-and-suck loop, and say what it communicates.
 
 **Answer:** Rewarding the amount of dust sucked in over time is essentially the original flawed reward, because dumping dust and sucking it back still increases it. The reward should express the desired outcome rather than the activity, for example rewarding the floor being clean (such as the clean area at each step) or penalizing dirt that remains. Dumping dirt then lowers the reward instead of raising it.
+
 :::
 
 ### Returns and Episodes
@@ -533,7 +555,7 @@ The same rewards are worth more when they arrive earlier.
 
 A cart moves along a track, and the agent applies forces to the cart to keep a pole hinged to it from falling over. A failure occurs if the pole falls past a given angle from vertical or the cart runs off the track.
 
-![Cart-pole balancing](./attachments/drl-cart-pole-balancing.png)
+![Cart with a hinged pole to balance](./attachments/drl-cart-pole-balancing.png)
 
 *Pole balancing: forces applied to the cart keep the hinged pole upright.*
 
@@ -548,7 +570,7 @@ In both formulations, the return is maximized by keeping the pole balanced as lo
 
 A five-cell corridor shows how $\gamma$ changes the best behaviour.
 
-![Exit grid used to illustrate discounting](./attachments/drl-discounting-exit-grid-quiz.png)
+![Five-cell exit grid with rewards 10 and 1](./attachments/drl-discounting-exit-grid-quiz.png)
 
 *Exit grid: exiting from a pays 10 and exiting from e pays 1.*
 
@@ -561,6 +583,7 @@ A five-cell corridor shows how $\gamma$ changes the best behaviour.
 - **Transitions:** deterministic. Each action takes one time step, and the reward of the first action is undiscounted, so from d the path West, West, West, Exit earns $\gamma^3 \times 10$.
 
 :::tip[Think It Through]
+
 **Prompt:** In the exit grid, what is the best action in each of a–e when $\gamma = 1$, and when $\gamma = 0.1$?
 
 **Answer:** With $\gamma = 1$, extra steps cost nothing, so from every state the agent heads to a and exits for 10: Exit at a, and West at b, c, d, and e. With $\gamma = 0.1$, comparing the two directions from each state gives:
@@ -574,12 +597,15 @@ A five-cell corridor shows how $\gamma$ changes the best behaviour.
 | e | $\gamma^3 \cdot 10 = 0.01$ | Exit now: 1 | Exit |
 
 With a small $\gamma$, the agent at d prefers the nearby small reward to the distant large one.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** For what $\gamma$ are West and East equally good from state d?
 
 **Answer:** West earns $\gamma^3 \cdot 10$ and East earns $\gamma \cdot 1$. Setting them equal gives $\gamma^2 = 1/10$, so $\gamma = 1/\sqrt{10} \approx 0.316$. Above this value West is better from d; below it, East is better.
+
 :::
 
 <details className="alert alert--success">
@@ -660,15 +686,19 @@ $$
 The first action is already committed, and only the behaviour after it comes from $\pi$. A grid cell with four actions therefore has four action values but one state value. $q_\pi(s, a)$ is like a colleague saying "I have already done this; what do you think?": the assessment combines what that committed choice brings immediately with what follows if the colleague continues to behave as usual. $v_\pi(s)$ instead asks how good the current situation is, given the usual behaviour.
 
 :::tip[Think It Through]
+
 **Prompt:** In the braking example, what do $q_\pi(s, \text{SB})$ and $v_\pi(s)$ each measure? Which of the two depends on the 0.9/0.1 split at state $s$ itself, and why?
 
 **Answer:** $q_\pi(s, \text{SB})$ is the expected return given that the service brake is applied in the driving state: the immediate reward of halting or skidding plus $\gamma$ times the expected return from wherever the car ends up, following $\pi$ afterwards. $v_\pi(s)$ is how good the driving state is in terms of the return expected from it under $\pi$. Only $v_\pi(s)$ depends on the 0.9/0.1 split at $s$, because $q_\pi(s, \text{SB})$ fixes the first action; $q_\pi$ still depends on $\pi$ in the states that follow.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Two agents start in the same grid cell, one with a sensible policy and one with a policy that goes mostly down. Can the cell's state value differ between them? Can $q(s, \text{up})$ differ, even though both take "up" first?
 
 **Answer:** Yes to both. Both values depend on the policy followed after the current point: the state value from the cell onward, and the action value after the first action "up". Since the two agents behave differently after that point, they have different state values and different action values for "up".
+
 :::
 
 ### Relating State Values and Action Values
@@ -720,6 +750,7 @@ For a grid cell with action values left 17, up 18, right 18, and down 15:
 Putting more weight on a good action raises the state's value, and with a deterministic policy the state's value equals the value of the one action taken. This is why $v_\pi(s)$ depends on the policy's split at $s$ while $q_\pi(s, a)$ does not.
 
 :::tip[Think It Through]
+
 **Prompt:** For the recycling robot, write $q_\pi(\text{low}, \text{search})$ in terms of $\beta$, $r_{\text{search}}$, $\gamma$, $v_\pi(\text{low})$, and $v_\pi(\text{high})$.
 
 **Answer:** Each outcome contributes its probability times its reward plus the discounted value of its next state, including the depleted branch:
@@ -727,12 +758,15 @@ Putting more weight on a good action raises the state's value, and with a determ
 $$
 q_\pi(\text{low}, \text{search}) = \beta\,[r_{\text{search}} + \gamma\, v_\pi(\text{low})] + (1 - \beta)\,[-3 + \gamma\, v_\pi(\text{high})]
 $$
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** In the braking example, treat Halt and Skid as terminal, so their values are 0. Find $q_\pi(s, \text{SB})$ and $q_\pi(s, \text{PB})$, and then $v_\pi(s)$ under the 0.9/0.1 policy.
 
 **Answer:** With terminal successors, each action value equals the expected immediate reward: $q_\pi(s, \text{SB}) = 0.4(5) + 0.1(1) + 0.5(-10) = -2.9$ and $q_\pi(s, \text{PB}) = 4.25$. Then $v_\pi(s) = 0.9(4.25) + 0.1(-2.9) = 3.825 - 0.29 = 3.535$.
+
 :::
 
 ### Choosing Actions With State Values or Action Values
@@ -797,7 +831,7 @@ It expresses the value of a state in terms of the values of its successor states
 
 The value of the start state must equal the discounted value of the expected next state, plus the reward expected along the way.
 
-![Bellman equation backup diagram for v pi](./attachments/drl-bellman-v-pi-backup-diagram.png)
+![Bellman equation for v-pi and its backup diagram](./attachments/drl-bellman-v-pi-backup-diagram.png)
 
 *Bellman equation for $v_\pi$ and its backup diagram: open circles are states, solid dots are actions; the top branching follows the policy and the lower branching follows the dynamics.*
 
@@ -824,15 +858,19 @@ $$
 The value of a state–action pair depends not only on the immediate reward but also on the values of the next state–action pairs under $\pi$.
 
 :::tip[Think It Through]
+
 **Prompt:** From state $s$ with $\gamma = 0.9$, the policy chooses up and right with probability 0.5 each. Up gives reward 1 and lands in a state worth 10; right gives reward 0 and lands in a state worth 5. (a) With deterministic moves, compute $v_\pi(s)$. (b) If "up" goes up with probability 0.8 but slips right with probability 0.2 (reward 0, landing in the state worth 5), what is $v_\pi(s)$?
 
 **Answer:** (a) Each action has one outcome with $p = 1$: $v_\pi(s) = 0.5[1 + 0.9(10)] + 0.5[0 + 0.9(5)] = 0.5(10) + 0.5(4.5) = 7.25$. The bracketed terms are $q_\pi(s, \text{up}) = 10$ and $q_\pi(s, \text{right}) = 4.5$. (b) Only the inner sum for up changes: $q_\pi(s, \text{up}) = 0.8[1 + 0.9(10)] + 0.2[0 + 0.9(5)] = 8 + 0.9 = 8.9$, so $v_\pi(s) = 0.5(8.9) + 0.5(4.5) = 6.7$. The noise lowers the value because up now sometimes ends somewhere worse; the outer sum is the policy and the inner sum is the model dynamics.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** The Bellman equation defines $v_\pi(s)$ using the values $v_\pi(s')$, which are also unknown. Is this circular, and how can actual numbers be obtained for every state?
 
 **Answer:** It is not circular. There is one Bellman equation per state, so $n$ states give $n$ equations in $n$ unknowns; once $\pi$ and $p$ are known, these are ordinary linear equations with a unique solution, $v_\pi$. The values can be obtained by solving the system directly, or iteratively: start every value at a guess such as 0, apply the Bellman equation to every state using the current guesses for the neighbours, and repeat until the values stop changing. For a single state that returns to itself with reward 1 and $\gamma = 0.9$, the equation $v = 1 + 0.9v$ solves directly to $v = 10$, while iterating gives $0, 1, 1.9, 2.71, 3.44, \dots$, approaching the same value.
+
 :::
 
 ### Gridworld Under a Random Policy
@@ -845,7 +883,7 @@ The gridworld is a 5×5 grid in which every cell is a state and the actions nort
 - **Other moves:** reward 0.
 - **Policy:** the equiprobable random policy, choosing each action with probability 0.25, with $\gamma = 0.9$.
 
-![Gridworld values under a random policy](./attachments/drl-gridworld-random-policy-values.png)
+![Gridworld dynamics and random-policy state values](./attachments/drl-gridworld-random-policy-values.png)
 
 *Gridworld: the exceptional reward dynamics of A and B, and the state-value function of the equiprobable random policy with $\gamma = 0.9$.*
 
@@ -876,9 +914,11 @@ $$
 Because the displayed values are rounded to one decimal place, such checks match only approximately.
 
 :::tip[Think It Through]
+
 **Prompt:** Verify the value of the top-left corner (3.3) with the Bellman equation. What happens on the two moves that go off the grid, and what reward does the move into A give?
 
 **Answer:** North and west go off the grid: each gives $-1$ and leaves the agent in the corner, so each branch is worth $-1 + 0.9(3.3) = 1.97$. East moves into A with reward 0, because the $+10$ is earned by leaving A, not by entering it: $0 + 0.9(8.8) = 7.92$. South is an ordinary move to the cell worth 1.5: $0 + 0.9(1.5) = 1.35$. Then $v_\pi(\text{corner}) = 0.25(1.97 + 1.97 + 7.92 + 1.35) = 0.25 \times 13.21 = 3.30$. The corner is its own successor in two branches, and it is valuable because it sits next to A, whose value already includes the $+10$ to come.
+
 :::
 
 ### Adding a Constant to Every Reward
@@ -886,6 +926,7 @@ Because the displayed values are rounded to one decimal place, such checks match
 Suppose a constant $c$, such as 10, is added to every reward in the gridworld, so that going off the grid gives $+9$, leaving A gives $+20$, and ordinary moves give $+10$.
 
 :::tip[Think It Through]
+
 **Prompt:** After adding $c = 10$ to every reward in the gridworld, what happens to each state's value, and does the best way to behave change?
 
 **Answer:** The gridworld is a continuing task, so every reward in the return grows by $c$:
@@ -895,6 +936,7 @@ G'_t = \sum_{k=0}^{\infty} \gamma^k (R_{t+k+1} + c) = G_t + \frac{c}{1 - \gamma}
 $$
 
 Every state's value, under every policy, increases by the same constant $v_c = c/(1 - \gamma) = 10/0.1 = 100$, so A becomes 108.8 and the centre 100.7. Relative values are unchanged, so comparing neighbouring values or action values selects exactly the same actions, and the behaviour does not change. In a continuing task, only the intervals between rewards matter, not their signs. In an episodic task the situation differs: the shift equals $c$ times the discounted number of steps until the episode ends, which varies between states and paths, so behaviour can change. For example, adding $c = 2$ to a maze with $-1$ per step makes every step worth $+1$, and the agent then prefers to wander rather than escape.
+
 :::
 
 <details className="alert alert--success">
@@ -949,9 +991,11 @@ $$
 - **More than one optimal policy:** several policies can be optimal, and they all share the same optimal values.
 
 :::tip[Think It Through]
+
 **Prompt:** "$\pi \ge \pi'$" requires $v_\pi \ge v_{\pi'}$ in every state. Can two policies be such that neither is better than or equal to the other? If so, why does that not contradict the claim that an optimal policy always exists?
 
 **Answer:** Yes. One policy can be better in some states and the other better in other states, so the relation only partially orders policies. This does not prevent an optimal policy from existing, because the best action can be chosen separately in each state: choosing well in one state never forces a worse choice in another, so a single policy can take the best action everywhere at once and be at least as good as every other policy in every state. The existence of an optimal policy rests on this state-by-state choice, not on how a policy changes during learning.
+
 :::
 
 #### Why Does an Optimal Policy Exist When Some Policies Cannot Be Compared?
@@ -1018,9 +1062,11 @@ $$
 The only change is that the policy's average over actions, $\sum_a \pi(a \mid s)$, becomes the choice of the best action, $\max_a$. The average over the model dynamics stays, because the agent chooses its action but not the outcome.
 
 :::tip[Think It Through]
+
 **Prompt:** In the exit grid with $\gamma = 0.1$ (East and West move one cell with reward 0; Exit gives 10 at a and 1 at e), $v_*(e) = 1$ and $v_*(c) = 0.1$. Write the Bellman optimality equation for $v_*(d)$, where the actions are West (to c) and East (to e), and compute it.
 
 **Answer:** With deterministic moves, each action has a single outcome: $v_*(d) = \max\big(0 + 0.1\, v_*(c),\; 0 + 0.1\, v_*(e)\big) = \max(0.01, 0.1) = 0.1$, achieved by East.
+
 :::
 
 ### Bellman Optimality Equation for q*
@@ -1033,7 +1079,7 @@ $$
 
 For example, suppose taking up from $s$ deterministically gives reward $+10$ and lands in $s'$, where the four actions have optimal values 10, 11, 12, and 13. With $\gamma = 1$, $q_*(s, \text{up}) = 10 + \max(10, 11, 12, 13) = 23$. If up were noisy, for example going up with probability 0.9 and down with 0.1, the same calculation would be done for each outcome and averaged with those probabilities. Understanding this structure matters more than memorizing the different equivalent ways of writing it.
 
-![Bellman optimality backup diagrams](./attachments/drl-bellman-optimality-backup-diagrams.png)
+![Backup diagrams for the Bellman optimality equations](./attachments/drl-bellman-optimality-backup-diagrams.png)
 
 *Backup diagrams for $v_*$ and $q_*$: the arcs labelled "max" mark the agent's choice points, where the best branch is taken instead of a policy-weighted average.*
 
@@ -1041,6 +1087,7 @@ For example, suppose taking up from $s$ deterministically gives reward $+10$ and
 - **$q_*$:** starting from the action node $(s, a)$, average over outcomes, then take the maximum over the next actions $a'$.
 
 :::tip[Think It Through]
+
 **Prompt:** Write $q_*(\text{low}, \text{search})$ for the recycling robot.
 
 **Answer:** Searching from low has two outcomes, each followed by the best action in the state it leads to. Staying low (probability $\beta$) earns $r_{\text{search}}$, with the maximum over low's three actions; depletion and rescue (probability $1 - \beta$) earns $-3$ and leads to high, with the maximum over high's two actions:
@@ -1048,6 +1095,7 @@ For example, suppose taking up from $s$ deterministically gives reward $+10$ and
 $$
 q_*(\text{low}, \text{search}) = \beta\Big[r_{\text{search}} + \gamma \max_{a' \in \{\text{search, wait, recharge}\}} q_*(\text{low}, a')\Big] + (1 - \beta)\Big[-3 + \gamma \max_{a' \in \{\text{search, wait}\}} q_*(\text{high}, a')\Big]
 $$
+
 :::
 
 ### From Optimal Values to an Optimal Policy
@@ -1069,7 +1117,7 @@ In the same 5×5 gridworld, with A leading to A′ with $+10$, B leading to B′
 | row 4 | 16.0 | 17.8 | 16.0 | 14.4 | 13.0 |
 | row 5 | 14.4 | 16.0 (A′) | 14.4 | 13.0 | 11.7 |
 
-![Optimal gridworld values and policy](./attachments/drl-gridworld-optimal-values-policy.png)
+![Gridworld optimal values and optimal policies](./attachments/drl-gridworld-optimal-values-policy.png)
 
 *Optimal solution of the gridworld: the optimal state values and the optimal policies; where a cell shows several arrows, all of those actions are optimal.*
 
@@ -1079,6 +1127,7 @@ In the same 5×5 gridworld, with A leading to A′ with $+10$, B leading to B′
 The Bellman optimality equations form one equation per state, but the maximum makes them non-linear. For small finite MDPs they can, in principle, be solved exactly; in realistic problems such as video games, traffic networks, and robotics, the state space is too large to store and solve exactly, and the goal shifts from exact optimality to useful approximation.
 
 :::tip[Think It Through]
+
 **Prompt:** In the optimal gridworld, verify A = 24.4 given A′ = 16.0, and explain why the cell to the left of A has value 22.0.
 
 **Answer:** Every action from A gives $+10$ and moves to A′, so $v_*(A) = 10 + 0.9(16.0) = 24.4$. The cell to the left of A is the top-left corner; comparing its actions:
@@ -1091,6 +1140,7 @@ The Bellman optimality equations form one equation per state, but the maximum ma
 | South | To the cell worth 19.8 | $0 + 0.9(19.8) = 17.82$ |
 
 East achieves the maximum, so the corner's value is A's value discounted once. The same pattern runs down column 2, where each value is 0.9 times the one above: 24.4, 22.0, 19.8, 17.8, 16.0.
+
 :::
 
 <details className="alert alert--success">
@@ -1166,7 +1216,7 @@ The lookahead uses $p(s', r \mid s, a)$, so it requires the model; with $q_*$, t
 
 A robot car wants to travel far and quickly. Driving fast earns double the reward but heats the engine.
 
-![Race car MDP](./attachments/drl-race-car-mdp.png)
+![Race car MDP with Cool, Warm, and Overheated states](./attachments/drl-race-car-mdp.png)
 
 *Race car MDP: states Cool, Warm, and Overheated; each arrow is labelled with its probability and reward.*
 
@@ -1198,15 +1248,19 @@ $$
 Starting with every value at 0 and $\gamma = 0.9$, Cool's two actions give Slow $1.0[1 + 0.9(0)] = 1$ and Fast $0.5[2 + 0.9(0)] + 0.5[2 + 0.9(0)] = 2$, so $V_1(\text{Cool}) = 2$.
 
 :::tip[Think It Through]
+
 **Prompt:** Starting from $V_0 = 0$ everywhere with $\gamma = 0.9$, compute $V_1(\text{Warm})$ and $V_1(\text{Overheated})$.
 
 **Answer:** For Warm, Slow gives $0.5[1 + 0] + 0.5[1 + 0] = 1$ and Fast gives $-10$, so $V_1(\text{Warm}) = \max(1, -10) = 1$. Overheated has no outgoing actions, so nothing is updated and its value stays 0.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Why can $V^*(\text{Cool})$ not be calculated in one go from its formula, especially if there is no discount?
 
 **Answer:** The right-hand side is a probability-weighted average over the states the car can reach, Cool and Warm, whose optimal values are not yet known; the equations are circular, since Cool depends on itself and on Warm, which depends back on both, and the maximum makes the system non-linear. Without a discount, driving Slow from Cool forever earns $+1$ every step, so the sum grows without bound. The remedy is to discount with $\gamma < 1$ and to iterate from guessed values, or to solve the equations exactly for a guessed policy and verify it.
+
 :::
 
 #### Why Does the Maximum Make the System Non-Linear?
@@ -1242,7 +1296,7 @@ Then $V(\text{Cool}) = \max\big(q(\text{Cool}, \text{Slow}), q(\text{Cool}, \tex
 
 Repeating the update from all-zero values gives:
 
-![Race car value iteration](./attachments/drl-race-car-value-iteration.png)
+![Value iteration on the race car MDP](./attachments/drl-race-car-value-iteration.png)
 
 *Value iteration on the race car with $\gamma = 0.9$: each row of values is computed from the previous one.*
 
@@ -1284,9 +1338,11 @@ Output a deterministic policy:
 ⚠️ **Emphasized by instructor:** the purpose is not only to compute values; once the values converge, they must be used to generate the optimal policy. Without this final step the solution is incomplete.
 
 :::tip[Think It Through]
+
 **Prompt:** Verify $V_2(\text{Cool}) = 3.35$ and $V_2(\text{Warm}) = 2.35$ from $V_1 = (2, 1, 0)$, showing both actions for each state.
 
 **Answer:** Cool: Slow $1 + 0.9(2) = 2.8$; Fast $0.5[2 + 0.9(2)] + 0.5[2 + 0.9(1)] = 1.9 + 1.45 = 3.35$; so $V_2(\text{Cool}) = 3.35$. Warm: Slow $0.5[1 + 0.9(2)] + 0.5[1 + 0.9(1)] = 1.4 + 0.95 = 2.35$; Fast $-10 + 0.9(0) = -10$; so $V_2(\text{Warm}) = 2.35$.
+
 :::
 
 #### How Is the Optimal Action Obtained From the Values?
@@ -1308,9 +1364,11 @@ Extracting the greedy policy from the first two rows of the iteration table:
 The winning scores from $V_1$, 3.35 and 2.35, are exactly $V_2$: the update keeps the number and the policy step keeps the action label. In practice, the values are iterated until they converge (or for the requested number of iterations), and the scoring is then done once with the final values, writing one action per state. Here the greedy action is the same at every row, but in general early policies can differ from the final one.
 
 :::tip[Think It Through]
+
 **Prompt:** Extract the greedy policy from $V_2 = (3.35, 2.35, 0)$, computing both actions' scores for Cool and Warm.
 
 **Answer:** Cool: Slow $1 + 0.9(3.35) = 4.015$; Fast $0.5[2 + 0.9(3.35)] + 0.5[2 + 0.9(2.35)] = 2.5075 + 2.0575 = 4.565$; so $\pi(\text{Cool}) = \text{Fast}$. Warm: Slow $0.5[1 + 0.9(3.35)] + 0.5[1 + 0.9(2.35)] = 2.0075 + 1.5575 = 3.565$; Fast $-10$; so $\pi(\text{Warm}) = \text{Slow}$. Overheated needs no action. The policy matches the intuition: speed up when cool, slow down when warm.
+
 :::
 
 ### Solving the Optimality Equations Exactly
@@ -1345,15 +1403,19 @@ In Cool, speeding up is best because its expected future return exceeds that of 
 Value iteration reaches the same answer gradually: its values (0, 2, 3.35, … for Cool and 0, 1, 2.35, … for Warm) keep climbing toward 15.5 and 14.5. Value iteration needs no guessed policy but takes many sweeps, while the exact method needs a correct guess and a check. Value iteration's greedy policy was already Fast in Cool and Slow in Warm at iteration 2, while its values were still far from their limits: the policy can settle long before the values converge.
 
 :::tip[Think It Through]
+
 **Prompt:** For the same race car with $\gamma = 0.5$ and the candidate policy Fast in Cool and Slow in Warm, (a) write and solve the linear equations for $V_C$ and $V_W$, and (b) compute all four $q_*$ values and decide whether the same actions remain optimal.
 
 **Answer:** (a) $V_C = 2 + 0.25V_C + 0.25V_W$ and $V_W = 1 + 0.25V_C + 0.25V_W$. Subtracting gives $V_C - V_W = 1$; rearranging gives $0.75V_C - 0.25V_W = 2$ and $-0.25V_C + 0.75V_W = 1$, and adding gives $V_C + V_W = 6$. So $V_C = 3.5$ and $V_W = 2.5$. (b) With $0.5V_C + 0.5V_W = 3$: Cool–Slow $1 + 0.5(3.5) = 2.75$, Cool–Fast $2 + 0.5(3) = 3.5$, Warm–Slow $1 + 0.5(3) = 2.5$, Warm–Fast $-10$. The same actions remain optimal. Lowering $\gamma$ shrinks the values sharply (15.5 to 3.5 and 14.5 to 2.5) because future rewards count much less, but here the optimal actions do not change.
+
 :::
 
 :::tip[Think It Through]
+
 **Prompt:** Suppose that after solving for a guessed policy, the verification found $q_*(\text{Cool}, \text{Slow}) > V_C$. What does that say about the guessed policy, and what should be done next?
 
 **Answer:** The guess is inconsistent: under its own values, an action it did not choose scores higher, so the guessed policy is not optimal and the solved values are that policy's values, not $v_*$. The next step is to switch Cool's action to the better one, solve the linear equations again for the new policy, and verify again, repeating until no chosen action is beaten. For example, guessing Slow in both states gives $V_C = 1 + 0.9V_C$, so $V_C = 10$, and $V_W = 1 + 0.45V_C + 0.45V_W$, so $V_W = 10$; the check finds $q(\text{Cool}, \text{Fast}) = 2 + 0.9(0.5 \times 10 + 0.5 \times 10) = 11 > 10$, so Cool switches to Fast, giving the consistent policy with values 15.5 and 14.5.
+
 :::
 
 <details className="alert alert--success">
@@ -1389,6 +1451,29 @@ Value iteration reaches the same answer gradually: its values (0, 2, 3.35, … f
 3. $\Delta$ is the largest change in any state's value during a sweep, used as the stopping test: the values are considered converged once $\Delta$ falls below the threshold $\theta$. When an examination asks for a fixed number of iterations, $\Delta$ need not be tracked.
 
 </details>
+
+## Module Summary
+
+An MDP formalizes the full reinforcement learning problem, in which actions change the next state and therefore the rewards available later. Once the problem is specified as an MDP, values and optimal behavior can be computed from its dynamics.
+
+- **Specifying the problem:** states, actions, rewards, and the model dynamics $p(s', r \mid s, a)$ describe the environment completely; the state must be Markov.
+- **Defining the goal:** rewards state what to achieve, not how, and the agent maximizes the expected discounted return $G_t = R_{t+1} + \gamma G_{t+1}$.
+- **Measuring behavior:** $v_\pi$ and $q_\pi$ give expected returns under a policy, and the Bellman equation links each value to the values of its successors.
+- **Finding the best behavior:** the Bellman optimality equation replaces the policy's average over actions with a maximum; value iteration applies it repeatedly, and the optimal policy is extracted by a one-step lookahead.
+
+```mermaid
+flowchart TD
+	I["Agent–environment interface"] --> M["MDP<br/>states, actions, rewards, dynamics p"]
+	M --> R["Reward design and<br/>discounted return"]
+	R --> P["Policy π"]
+	P --> V["Value functions vπ and qπ"]
+	V --> B["Bellman equation<br/>average over actions"]
+	B --> O["Bellman optimality equation<br/>max over actions"]
+	O --> VI["Value iteration"]
+	VI --> PE["Optimal policy<br/>one-step lookahead"]
+```
+
+*From specifying an MDP to computing an optimal policy.*
 
 ## Quick Reference
 
