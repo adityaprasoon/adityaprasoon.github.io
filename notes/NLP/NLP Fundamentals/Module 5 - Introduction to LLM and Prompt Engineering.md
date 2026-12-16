@@ -1,5 +1,6 @@
 ---
 status: completed
+ai_involvement: ai-summarized
 ---
 
 The next-word predictor built in Module 4 is, in spirit, what powers today's chatbots: the same predict–measure-loss–backpropagate loop, scaled to billions of parameters and trained on a large share of the internet, with a Transformer as the network's middle. Such models are too expensive to train from scratch, so the practical skill shifts from building models to *borrowing* them and steering them with well-designed prompts. This module examines what large language models are, how prompting adapts them without changing a single weight, what generative AI builds on top of them, and how pre-trained knowledge is transferred to new tasks.
